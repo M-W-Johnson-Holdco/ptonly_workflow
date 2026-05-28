@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PT Insurance Estimating Dept Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1ea; --paper2:#efe9dd; --ink:#1b1f24; --ink-soft:#4a525c;
+    --line:#d8d0c0; --card:#ffffff; --blue:#1f5fbf; --amber:#c2710c;
+    --shadow:0 1px 2px rgba(27,31,36,.05),0 8px 24px -12px rgba(27,31,36,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Hanken Grotesk',sans-serif;background:var(--paper);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(var(--line) .5px,transparent .5px);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px 90px;}
+
+  /* Masthead */
+  .masthead{padding:54px 0 30px;border-bottom:2px solid var(--ink);margin-bottom:8px;}
+  .kicker{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--amber);font-weight:600;}
+  .title{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(34px,6vw,62px);
+    line-height:1.02;letter-spacing:-.02em;margin:10px 0 6px;}
+  .title .pt{color:var(--blue);}
+  .subtitle{font-size:17px;color:var(--ink-soft);max-width:760px;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:18px;
+    font-family:'Spline Sans Mono',monospace;font-size:12.5px;color:var(--ink-soft);}
+  .meta-row b{color:var(--ink);}
+
+  /* Legend */
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;
+    background:var(--paper2);border:1px solid var(--line);border-radius:14px;
+    padding:14px 18px;margin:22px 0 4px;}
+  .legend-title{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-soft);margin-right:6px;}
+  .legend-chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block;}
+
+  /* Nav */
+  .nav{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;
+    padding:12px 0;margin:10px 0 6px;background:linear-gradient(var(--paper) 72%,transparent);
+    backdrop-filter:blur(2px);}
+  .nav a{font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:600;text-decoration:none;
+    color:var(--ink);border:1.5px solid var(--ink);border-radius:30px;padding:7px 14px;
+    transition:.15s;background:var(--card);}
+  .nav a:hover{background:var(--ink);color:var(--paper);}
+  .nav a span{color:var(--amber);}
+  .nav a:hover span{color:var(--paper);}
+
+  /* Phase */
+  .phase{margin-top:48px;scroll-margin-top:64px;}
+  .phase-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:6px;}
+  .phase-num{font-family:'Fraunces',serif;font-weight:700;font-size:46px;line-height:.9;
+    color:var(--paper);background:var(--ink);width:74px;min-width:74px;height:74px;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;}
+  .phase-titles h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(22px,3.4vw,32px);
+    line-height:1.08;letter-spacing:-.01em;}
+  .phase-titles .ph-tag{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--amber);font-weight:600;}
+  .phase-rule{height:2px;background:var(--ink);margin:14px 0 22px;}
+
+  /* Lane / spine */
+  .lane{position:relative;padding-left:30px;}
+  .lane::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(var(--line),var(--line));border-radius:2px;}
+  .lane.flush{padding-left:0;}
+  .lane.flush::before{display:none;}
+
+  /* Card */
+  .card{position:relative;background:var(--card);border:1px solid var(--line);
+    border-left:5px solid var(--acc);border-radius:13px;padding:15px 18px 16px;
+    margin-bottom:16px;box-shadow:var(--shadow);}
+  .lane > .card::before{content:"";position:absolute;left:-21px;top:24px;width:18px;height:2px;background:var(--line);}
+  .lane > .card::after{content:"";position:absolute;left:-26px;top:19px;width:12px;height:12px;border-radius:50%;
+    background:var(--card);border:2.5px solid var(--acc);}
+  .card-head{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:9px;}
+  .step-code{font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:13px;
+    background:var(--acc);color:#fff;padding:3px 10px;border-radius:7px;letter-spacing:.02em;}
+  .opt{font-family:'Spline Sans Mono',monospace;font-size:11.5px;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--acc);border:1.5px solid var(--acc);border-radius:20px;padding:2px 10px;}
+  .resp{display:flex;gap:10px;align-items:baseline;margin-bottom:9px;flex-wrap:wrap;}
+  .resp-label,.action-label{font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.16em;
+    text-transform:uppercase;color:#fff;background:var(--ink-soft);padding:2px 7px;border-radius:5px;
+    flex-shrink:0;font-weight:600;}
+  .resp-text{font-weight:600;font-size:14px;color:var(--ink);}
+  .action{display:flex;gap:10px;align-items:baseline;}
+  .action-label{background:var(--acc);}
+  .action p{font-size:14.5px;color:var(--ink);line-height:1.52;}
+
+  .card.reject{border-left-color:#b42318;background:#fdf3f1;}
+  .card.reject .step-code{background:#b42318;} .card.reject .action-label{background:#b42318;}
+  .card.reject .opt{color:#b42318;border-color:#b42318;}
+  .card.automated{background:#f3f4f6;border-style:dashed;}
+  .card.automated .step-code{background:#6b7280;letter-spacing:.14em;}
+
+  /* Decision band */
+  .decision{display:flex;align-items:center;gap:14px;margin:6px 0 20px;}
+  .decision .dlabel{font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:12px;
+    letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--amber);
+    padding:8px 14px;border-radius:9px;box-shadow:var(--shadow);}
+  .decision .dnote{font-size:14px;color:var(--ink-soft);font-style:italic;}
+
+  /* Branch grid */
+  .branches{display:grid;gap:18px;margin-bottom:6px;}
+  .branches.two{grid-template-columns:repeat(2,1fr);}
+  .branches.stack{grid-template-columns:1fr;}
+  .branch{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;}
+  .branch-head{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+  .branch-tag{font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:12px;letter-spacing:.08em;
+    color:#fff;padding:4px 11px;border-radius:8px;}
+  .branch-tag.path-a{background:var(--blue);} .branch-tag.path-b{background:#0f9d6b;}
+  .branch-tag.deny{background:#b42318;} .branch-tag.appr{background:#0f9d6b;}
+  .branch-desc{font-size:13px;color:var(--ink-soft);font-weight:500;}
+  .branch .card{box-shadow:none;}
+
+  .subdecision{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--amber);font-weight:600;text-align:center;
+    margin:2px 0 14px;position:relative;}
+  .subdecision::before,.subdecision::after{content:"";position:absolute;top:50%;width:24%;height:1.5px;background:var(--line);}
+  .subdecision::before{left:0;} .subdecision::after{right:0;}
+
+  .note{font-size:12.5px;color:var(--ink-soft);font-style:italic;margin:-4px 0 14px;padding-left:2px;}
+
+  /* Loop badge */
+  .loopflag{display:inline-flex;align-items:center;gap:6px;font-family:'Spline Sans Mono',monospace;
+    font-size:11px;font-weight:600;color:var(--amber);margin:0 0 10px;}
+
+  footer{margin-top:60px;padding-top:22px;border-top:2px solid var(--ink);
+    font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--ink-soft);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+
+  @media (max-width:780px){
+    .branches.two{grid-template-columns:1fr;}
+    .phase-num{width:58px;min-width:58px;height:58px;font-size:34px;}
+    .resp,.action{flex-direction:column;gap:5px;}
+  }
+  @media print{
+    body{background:#fff;} .nav{position:static;} .card{break-inside:avoid;}
+    .branch,.phase{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="kicker">Standard Operating Workflow &middot; Visual Key</div>
+    <h1 class="title"><span class="pt">PT&nbsp;Only</span> — Insurance Estimating Department</h1>
+    <p class="subtitle">A complete, step-by-step map of how a file moves from initial submission through estimate updating and file capping — including every branch, owner, and action.</p>
+    <div class="meta-row">
+      <span><b>5</b> Phases</span>
+      <span><b>Step 2:</b> 5 decision options</span>
+      <span><b>Step 3:</b> Option 1 (1a / 1b) &amp; Option 2 paths</span>
+      <span>Scope: <b>PT Only</b></span>
+    </div>
+  </header>
+
+  <div class="legend">
+    <span class="legend-title">Responsible</span>
+    <span class="legend-chip"><span class="dot" style="background:#1f5fbf"></span>Wally</span><span class="legend-chip"><span class="dot" style="background:#0f9d6b"></span>Mary</span><span class="legend-chip"><span class="dot" style="background:#7c3aed"></span>Sophia / VA</span><span class="legend-chip"><span class="dot" style="background:#ea580c"></span>Kat</span><span class="legend-chip"><span class="dot" style="background:#0891b2"></span>Inspector</span><span class="legend-chip"><span class="dot" style="background:#64748b"></span>PM</span><span class="legend-chip"><span class="dot" style="background:#475569"></span>Claims / PM</span><span class="legend-chip"><span class="dot" style="background:#8a8f98"></span>Automated (Acculynx)</span>
+  </div>
+
+  <nav class="nav">
+    <a href="#p1"><span>01</span> &nbsp;Files Submitted</a>
+    <a href="#p2"><span>02</span> &nbsp;Analysis</a>
+    <a href="#p3"><span>03</span> &nbsp;Prospect Next Steps</a>
+    <a href="#p4"><span>04</span> &nbsp;Roof &amp; Supplements</a>
+    <a href="#p5"><span>05</span> &nbsp;Updating &amp; Capping</a>
+  </nav>
+
+  <!-- PHASE 1 -->
+  <section class="phase" id="p1">
+    <div class="phase-head">
+      <div class="phase-num">1</div>
+      <div class="phase-titles">
+        <div class="ph-tag">Phase 1</div>
+        <h2>Files Submitted to Prospect</h2>
+      </div>
+    </div>
+    <div class="phase-rule"></div>
+    <div class="lane">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 1</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Review submitted to Prospect files. A task is auto assigned to Wally to review the files submitted. File is reviewed and decision is made on next steps for file whether that is on-roof inspection needed, file claim immediately, or reject file</p></div>
+      </div></div>
+    <div class="decision">
+      <span class="dlabel">Decision &rarr; Step 2</span>
+      <span class="dnote">On-roof inspection needed &middot; file claim immediately &middot; or reject file (5 options)</span>
+    </div>
+  </section>
+
+  <!-- PHASE 2 -->
+  <section class="phase" id="p2">
+    <div class="phase-head">
+      <div class="phase-num">2</div>
+      <div class="phase-titles">
+        <div class="ph-tag">Phase 2 &middot; 5 Options</div>
+        <h2>Analysis of Potential Prospects</h2>
+      </div>
+    </div>
+    <div class="phase-rule"></div>
+
+    <div class="branch" style="margin-bottom:18px;">
+      <div class="branch-head"><span class="branch-tag path-a">Option 1</span>
+        <span class="branch-desc">On-roof inspection needed &rarr; In Claims Review &rarr; re-evaluate into Prospect</span></div>
+      <div class="lane">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 2</span>
+          <span class="opt">Option 1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally (File Analysis)<br>Mary (On-Roof Inspection Scheduling)</span></div>
+        <div class="action"><span class="action-label">Action</span><p>-If on-roof inspection needed, file is rejected as prospect and moved to status In Claims Review <br>-Wally posts on file explaining his decision and tagging Mary to schedule on-roof inspection. Wally moves into In Claims Review. </p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 2.1</span>
+          <span class="opt">Option 1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>On-Roof Inspection is Scheduled. Google Calendar invite is sent to HO with assigned inspector and PM included. On-roof inspector is filled in on file. On-roof inspection date is filled in on file.</p></div>
+      </div>
+      <div class="card step" style="--acc:#0891b2">
+        <div class="card-head">
+          <span class="step-code">Step 2.2</span>
+          <span class="opt">Option 1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Inspector &amp; Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once on-roof inspection has completed. The inspector posts summary and pictures of what took place during appointment and what they saw. Based on their pictures, a determination is made whether to file claim, stormwatch, or dead file/retail pivot.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 2.3</span>
+          <span class="opt">Option 1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Review submitted to Prospect files. A task is auto assigned to Wally to review the files submitted. File is reviewed and allowed into Prospect ONLY if claim is open or filed with PM previously. Claim filed date is entered as date filed with PM. Claim filed date is left blank and marked yes as claim filed if HO filed claim before working with us. </p></div>
+      </div></div>
+    </div>
+
+    <div class="branches two">
+      <div class="branch">
+        <div class="branch-head"><span class="branch-tag path-a">Option 2</span>
+          <span class="branch-desc">File claim immediately</span></div>
+        <div class="lane">
+      <div class="card reject" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 2</span>
+          <span class="opt">Option 2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If decision is to file claim immediately,file is rejected as Prospect. PM is tagged with explanation that claim is good to file. PM is instructed to file claim with HO and re-submit to prospect when filed.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 2.1</span>
+          <span class="opt">Option 2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Review submitted to Prospect files. A task is auto assigned to Wally to review the files submitted. File is reviewed and allowed into Prospect ONLY if claim is open or filed with PM previously. Claim filed date is entered as date filed with PM. Claim filed date is left blank and marked yes as claim filed if HO filed claim before working with us. </p></div>
+      </div></div>
+      </div>
+      <div class="branch">
+        <div class="branch-head"><span class="branch-tag deny">Option 3</span>
+          <span class="branch-desc">Reject — missing required documents</span></div>
+        <div class="lane flush">
+      <div class="card reject" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 2</span>
+          <span class="opt">Option 3</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If decision is made to reject file because required documents are missing, the PM is tagged with explanation or required action items  before re-submitting to Prospect. When resubmitted file goes back to Step 1 for re-evaluation. </p></div>
+      </div></div>
+      </div>
+      <div class="branch">
+        <div class="branch-head"><span class="branch-tag deny">Option 4</span>
+          <span class="branch-desc">Reject — no valid storm damage</span></div>
+        <div class="lane flush">
+      <div class="card reject" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 2</span>
+          <span class="opt">Option 4</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If decision is made to reject file because it is obvious there is no valid storm damage, the PM is tagged with explanation. The file is rejected as Prospect and moved to Denied Adjuster Request.</p></div>
+      </div></div>
+      </div>
+      <div class="branch">
+        <div class="branch-head"><span class="branch-tag deny">Option 5</span>
+          <span class="branch-desc">Reject — no viable storm date</span></div>
+        <div class="lane flush">
+      <div class="card reject" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 2</span>
+          <span class="opt">Option 5</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If decision is made to reject file because there is storm damage, but there is no viable storm date to file on, PM is tagged with explanation and told must wait for another storm date. The file is rejected as Prospect and moved back to StormWatch status.</p></div>
+      </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASE 3 -->
+  <section class="phase" id="p3">
+    <div class="phase-head">
+      <div class="phase-num">3</div>
+      <div class="phase-titles">
+        <div class="ph-tag">Phase 3 &middot; Branching</div>
+        <h2>Prospect Next Steps</h2>
+      </div>
+    </div>
+    <div class="phase-rule"></div>
+
+    <p class="note">Once a file is accepted into Prospect, the following run as standard entry activities:</p>
+    <div class="lane">
+      <div class="card converge" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3</span>
+          <span class="opt">Once in Prospect</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once file is in Prospect, aerial measurements must be ordered via Eagleview. Once EV comes back, fill in squares custom field.</p></div>
+      </div>
+      <div class="card converge" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3</span>
+          <span class="opt">Once in Prospect</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once file in Prospect, initial Xactimate estimate must be written and uploaded to file.</p></div>
+      </div>
+      <div class="card automated" style="--acc:#8a8f98">
+        <div class="card-head">
+          <span class="step-code">AUTOMATED</span>
+          <span class="opt">Once in Prospect</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">AUTOMATED</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once file is accepted into Prospect, an automated welcome email is sent within Acculynx from Estimating Dept that also requests they email their insurance company to have us be included at the adjustment appointment. </p></div>
+      </div></div>
+
+    <div class="decision">
+      <span class="dlabel">Branch</span>
+      <span class="dnote">Option 1 = claim previously filed by HO &nbsp;|&nbsp; Option 2 = we write &amp; pursue the initial estimate</span>
+    </div>
+
+    <!-- OPTION 1 -->
+    <div class="branch" style="margin-bottom:20px;">
+      <div class="branch-head"><span class="branch-tag path-a">Option 1</span>
+        <span class="branch-desc">Claim previously filed by HO</span></div>
+
+      <div class="subdecision">Sub-branch 1a &nbsp;vs&nbsp; 1b</div>
+      <div class="branches stack">
+        <div class="branch" style="background:#fff;">
+          <div class="branch-head"><span class="branch-tag path-a">Option 1a</span>
+            <span class="branch-desc">Already past adjustment — have estimate / denial letter</span></div>
+          <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.1</span>
+          <span class="opt">Option 1a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If Prospect accepted has claim that was previously filed by HO, we need existing estimate or denial letter(if have gotten past the adjustment appt already). </p></div>
+      </div>
+      <div class="card step" style="--acc:#475569">
+        <div class="card-head">
+          <span class="step-code">Step 3.2</span>
+          <span class="opt">Option 1a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">whoever receives estimate responsible for uploading to messageboard and tagging. (claims/pm)<br><br>wally responsible for reviewing contents of letter/estimate and posting summary (partial/approval/denial)</span></div>
+        <div class="action"><span class="action-label">Action</span><p>insurance estimate or insurance letter is received whether from PM, HO, or insurance company directly. tag Mary, Wally, PM, and Kat to review to see if approval, denial, or partial. insurance estimate received message is posted on file and tagged as insurance estimate received message type.</p></div>
+      </div></div>
+          <div class="subdecision">Insurance communication?</div>
+          <div class="branches two">
+            <div class="branch">
+              <div class="branch-head"><span class="branch-tag deny">1a1 &middot; Denial / Partial</span></div>
+              <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.3</span>
+          <span class="opt">Option 1a1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If communication is denial or partial, file is moved to Boxing Gloves status and first strategy is devised</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.4</span>
+          <span class="opt">Option 1a1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once first strategy is devised, plan is posted on file and mary is tagged with action items such as schedule video repair, engineer, manager call, third party roofer letter, shingle analysis, appraisal, or reinspection adjustment</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.5</span>
+          <span class="opt">Option 1a1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Mary enters in strategy dates in custom fields depending on what is decided first.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.6</span>
+          <span class="opt">Option 1a1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>strategy is implemented and results are posted. based on results, if not successful, move to next strategy. if successful, follow LGIB flow.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.7</span>
+          <span class="opt">Option 1a1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If stratgey successful, tag Mary to post LGIB.</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.8</span>
+          <span class="opt">Option 1a1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Post LGIB message, fill out initial PPS, claim approved date, move file to LGIB status. break down estimate on Worksheet by trade. fill out WO template.  If this was open claim where already had approved estimate, must check mark pre-approved.</p></div>
+      </div>
+      <div class="card step" style="--acc:#64748b">
+        <div class="card-head">
+          <span class="step-code">Step 3.9</span>
+          <span class="opt">Option 1a1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">PM tags Mary or if CLaims is notified, wally tags Mary to schedule.</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If HO requests additional trades that were not reported on or covered in initial approved estimate such as if HO wasn&#x27;t home for adjustment appt, so no damages inside were reported or notated to insurance. We reschedule a inspection or adjustment to get documentation of those missing damages.</p></div>
+      </div></div>
+            </div>
+            <div class="branch">
+              <div class="branch-head"><span class="branch-tag appr">1a2 &middot; Approved</span></div>
+              <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.3</span>
+          <span class="opt">Option 1a2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If communication is approved estimate, tag mary to post LGIB.</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.4</span>
+          <span class="opt">Option 1a2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Post LGIB message, fill out initial PPS, claim approved date, move file to LGIB status. break down estimate on Worksheet by trade. fill out WO template.  If this was open claim where already had approved estimate, must check mark pre-approved.</p></div>
+      </div>
+      <div class="card step" style="--acc:#64748b">
+        <div class="card-head">
+          <span class="step-code">Step 3.5</span>
+          <span class="opt">Option 1a2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">PM tags Mary or if CLaims is notified, wally tags Mary to schedule.</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If HO requests additional trades that were not reported on or covered in initial approved estimate such as if HO wasn&#x27;t home for adjustment appt, so no damages inside were reported or notated to insurance. We reschedule a inspection or adjustment to get documentation of those missing damages.</p></div>
+      </div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="branch" style="background:#fff;">
+          <div class="branch-head"><span class="branch-tag path-a">Option 1b</span>
+            <span class="branch-desc">Recent — adjustment hasn't happened (normal procedure)</span></div>
+          <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.1</span>
+          <span class="opt">Option 1b</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If Prospect accepted has claim that was previously filed by HO, but was still recent and adjustment hasn&#x27;t happened, we follow normal procedures.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.2</span>
+          <span class="opt">Option 1b</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once Adjustment scheduled, add all adjuster information to file as well as entering in the future date of appointment in Met with Adjuster area. Add the appointment to supplementing Google Calendar with PM, Inspector, and HO.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.3</span>
+          <span class="opt">Option 1b</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>After adjustment appointment, the inspector posts on file summarizing exactly what happened during appointment.</p></div>
+      </div>
+      <div class="card step" style="--acc:#7c3aed">
+        <div class="card-head">
+          <span class="step-code">Step 3.4</span>
+          <span class="opt">Option 1b</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Sophia VA (double check)</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Set task for 10 days after adjustment appointment to make sure we follow up with HO to check in if they received correspondence from insurance.</p></div>
+      </div>
+      <div class="card step" style="--acc:#475569">
+        <div class="card-head">
+          <span class="step-code">Step 3.5</span>
+          <span class="opt">Option 1b</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">whoever receives estimate responsible for uploading to messageboard and tagging. (claims/pm)<br><br>wally responsible for reviewing contents of letter/estimate and posting summary (partial/approval/denial)</span></div>
+        <div class="action"><span class="action-label">Action</span><p>insurance estimate or insurance letter is received whether from PM, HO, or insurance company directly. tag Mary, Wally, PM, and Kat to review to see if approval, denial, or partial. insurance estimate received message is posted on file and tagged as insurance estimate received message type.</p></div>
+      </div></div>
+          <div class="subdecision">Insurance communication?</div>
+          <div class="branches two">
+            <div class="branch">
+              <div class="branch-head"><span class="branch-tag deny">1b1 &middot; Denial / Partial</span></div>
+              <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.6</span>
+          <span class="opt">Option 1b1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If communication is denial or partial, file is moved to Boxing Gloves status and first strategy is devised</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.7</span>
+          <span class="opt">Option 1b1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once first strategy is devised, plan is posted on file and mary is tagged with action items such as schedule video repair, engineer, manager call, third party roofer letter, shingle analysis, appraisal, or reinspection adjustment</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.8</span>
+          <span class="opt">Option 1b1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Mary enters in strategy dates in custom fields depending on what is decided first.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.9</span>
+          <span class="opt">Option 1b1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>strategy is implemented and results are posted. based on results, if not successful, move to next strategy. if successful, follow LGIB flow.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.10</span>
+          <span class="opt">Option 1b1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If stratgey successful, tag Mary to post LGIB.</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.11</span>
+          <span class="opt">Option 1b1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Post LGIB message, fill out initial PPS, claim approved date, move file to LGIB status. break down estimate on Worksheet by trade. fill out WO template.  If this was open claim where already had approved estimate, must check mark pre-approved.</p></div>
+      </div>
+      <div class="card step" style="--acc:#64748b">
+        <div class="card-head">
+          <span class="step-code">Step 3.12</span>
+          <span class="opt">Option 1b1</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">PM tags Mary or if CLaims is notified, wally tags Mary to schedule.</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If HO requests additional trades that were not reported on or covered in initial approved estimate such as if HO wasn&#x27;t home for adjustment appt, so no damages inside were reported or notated to insurance. We reschedule a inspection or adjustment to get documentation of those missing damages.</p></div>
+      </div></div>
+            </div>
+            <div class="branch">
+              <div class="branch-head"><span class="branch-tag appr">1b2 &middot; Approved</span></div>
+              <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.6</span>
+          <span class="opt">Option 1b2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If communication is approved estimate, tag mary to post LGIB.</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.7</span>
+          <span class="opt">Option 1b2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Post LGIB message, fill out initial PPS, claim approved date, move file to LGIB status. break down estimate on Worksheet by trade. fill out WO template.  If this was open claim where already had approved estimate, must check mark pre-approved.</p></div>
+      </div>
+      <div class="card step" style="--acc:#64748b">
+        <div class="card-head">
+          <span class="step-code">Step 3.8</span>
+          <span class="opt">Option 1b2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">PM tags Mary or if CLaims is notified, wally tags Mary to schedule.</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If HO requests additional trades that were not reported on or covered in initial approved estimate such as if HO wasn&#x27;t home for adjustment appt, so no damages inside were reported or notated to insurance. We reschedule a inspection or adjustment to get documentation of those missing damages.</p></div>
+      </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTION 2 -->
+    <div class="branch">
+      <div class="branch-head"><span class="branch-tag path-b">Option 2</span>
+        <span class="branch-desc">Write initial Xactimate estimate &amp; pursue through adjustment</span></div>
+      <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.1</span>
+          <span class="opt">Option 2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Check that adjustment is scheduled. If not scheduled, must set follow up task every day and reset until adjustment is scheduled.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.2</span>
+          <span class="opt">Option 2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once Adjustment scheduled, add all adjuster information to file as well as entering in the future date of appointment in Met with Adjuster area. Add the appointment to supplementing Google Calendar with PM, Inspector, and HO.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.3</span>
+          <span class="opt">Option 2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>After adjustment appointment, the inspector posts on file summarizing exactly what happened during appointment.</p></div>
+      </div>
+      <div class="card step" style="--acc:#7c3aed">
+        <div class="card-head">
+          <span class="step-code">Step 3.4</span>
+          <span class="opt">Option 2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Sophia VA (double check)</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Set task for 10 days after adjustment appointment to make sure we follow up with HO to check in if they received correspondence from insurance.</p></div>
+      </div>
+      <div class="card step" style="--acc:#475569">
+        <div class="card-head">
+          <span class="step-code">Step 3.5</span>
+          <span class="opt">Option 2</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">whoever receives estimate responsible for uploading to messageboard and tagging. (claims/pm)<br><br>wally responsible for reviewing contents of letter/estimate and posting summary (partial/approval/denial)</span></div>
+        <div class="action"><span class="action-label">Action</span><p>insurance estimate or insurance letter is received whether from PM, HO, or insurance company directly. tag Mary, Wally, PM, and Kat to review to see if approval, denial, or partial. insurance estimate received message is posted on file and tagged as insurance estimate received message type.</p></div>
+      </div></div>
+      <div class="subdecision">Insurance communication?</div>
+      <div class="branches two">
+        <div class="branch" style="background:#fff;">
+          <div class="branch-head"><span class="branch-tag deny">2a &middot; Denial / Partial</span></div>
+          <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.6</span>
+          <span class="opt">Option 2a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If communication is denial or partial, file is moved to Boxing Gloves status and first strategy is devised</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.7</span>
+          <span class="opt">Option 2a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Once first strategy is devised, plan is posted on file and mary is tagged with action items such as schedule video repair, engineer, manager call, third party roofer letter, shingle analysis, appraisal, or reinspection adjustment</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.8</span>
+          <span class="opt">Option 2a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Mary enters in strategy dates in custom fields depending on what is decided first.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.9</span>
+          <span class="opt">Option 2a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>strategy is implemented and results are posted. based on results, if not successful, move to next strategy. if successful, follow LGIB flow.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.10</span>
+          <span class="opt">Option 2a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If stratgey successful, tag Mary to post LGIB.</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.11</span>
+          <span class="opt">Option 2a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Post LGIB message, fill out initial PPS, claim approved date, move file to LGIB status. break down estimate on Worksheet by trade. fill out WO template.  If this was open claim where already had approved estimate, must check mark pre-approved.</p></div>
+      </div>
+      <div class="card step" style="--acc:#64748b">
+        <div class="card-head">
+          <span class="step-code">Step 3.12</span>
+          <span class="opt">Option 2a</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">PM tags Mary or if CLaims is notified, wally tags Mary to schedule.</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If HO requests additional trades that were not reported on or covered in initial approved estimate such as if HO wasn&#x27;t home for adjustment appt, so no damages inside were reported or notated to insurance. We reschedule a inspection or adjustment to get documentation of those missing damages.</p></div>
+      </div></div>
+        </div>
+        <div class="branch" style="background:#fff;">
+          <div class="branch-head"><span class="branch-tag appr">2b &middot; Approved</span></div>
+          <div class="lane flush">
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 3.6</span>
+          <span class="opt">Option 2b</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If communication is approved estimate, tag mary to post LGIB.</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 3.7</span>
+          <span class="opt">Option 2b</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Post LGIB message, fill out initial PPS, claim approved date, move file to LGIB status. break down estimate on Worksheet by trade. fill out WO template.  If this was open claim where already had approved estimate, must check mark pre-approved.</p></div>
+      </div>
+      <div class="card step" style="--acc:#64748b">
+        <div class="card-head">
+          <span class="step-code">Step 3.8</span>
+          <span class="opt">Option 2b</span>
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">PM tags Mary or if CLaims is notified, wally tags Mary to schedule.</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If HO requests additional trades that were not reported on or covered in initial approved estimate such as if HO wasn&#x27;t home for adjustment appt, so no damages inside were reported or notated to insurance. We reschedule a inspection or adjustment to get documentation of those missing damages.</p></div>
+      </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASE 4 -->
+  <section class="phase" id="p4">
+    <div class="phase-head">
+      <div class="phase-num">4</div>
+      <div class="phase-titles">
+        <div class="ph-tag">Phase 4</div>
+        <h2>Roof Completed, Supplements Sent &amp; Reviewed</h2>
+      </div>
+    </div>
+    <div class="phase-rule"></div>
+    <div class="lane">
+      <div class="card step" style="--acc:#7c3aed">
+        <div class="card-head">
+          <span class="step-code">Step 4</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Sophia VA uses supplement template to email adjusters</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Mary receives auto email when Roof is completed, so supplements can be sent to insurance company. Xactimate estimate is emailed to insurance adjuster along with COC and any permit receipts.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 4.1</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally tells Sophia what to send in email to adjusters</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Mary receives auto email when Roof is completed, so supplements can be sent to insurance company. Xactimate estimate is emailed to insurance adjuster along with COC and any permit receipts.Mary receives auto email when Other Trades are completed, so we can finalize negotiations with insurance.</p></div>
+      </div>
+      <div class="card step" style="--acc:#7c3aed">
+        <div class="card-head">
+          <span class="step-code">Step 4.2</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Sophia</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If insurance at any time tells estimating dept that information has been released to HO and to ask HO for the documents or information, notify VA to send email template to HO to acquire information as well as tagging PM to also double team reaching out to HO</p></div>
+      </div>
+      <div class="card step" style="--acc:#475569">
+        <div class="card-head">
+          <span class="step-code">Step 4.3</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Whoever receives estimate responsible for uploading to messageboard and tagging. (claims/pm)</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Updated insurance estimate is received by PM or claims and posted on file with message tagged as insurance estimate received and tags Mary, Wally, PM, and Kat. </p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 4.4</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally &amp; Sophia</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Wally reviews updated insurance estimate he is tagged in and directs Sophia how to respond back to adjuster each time</p></div>
+      </div></div>
+  </section>
+
+  <!-- PHASE 5 -->
+  <section class="phase" id="p5">
+    <div class="phase-head">
+      <div class="phase-num">5</div>
+      <div class="phase-titles">
+        <div class="ph-tag">Phase 5</div>
+        <h2>Estimate Updating and File Capping</h2>
+      </div>
+    </div>
+    <div class="phase-rule"></div>
+    <div class="lane">
+      <div class="card step" style="--acc:#ea580c">
+        <div class="card-head">
+          <span class="step-code">Step 5</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Kat</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Kat updates worksheet with recent estimate numbers, posts current PPS, posts if estimate has decreased, tags production and PM if new trade added on to determine if execute or WND. Posts BOLO and tags billing.</p></div>
+      </div>
+      <div class="card step" style="--acc:#1f5fbf">
+        <div class="card-head">
+          <span class="step-code">Step 5.1</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally</span></div>
+        <div class="action"><span class="action-label">Action</span><p>If we have no outstanding missing items that should be covered by insurance, PPS is adequate, and profit margin is reasonable, Wally tags mary to post LGIC</p></div>
+      </div>
+      <div class="card step" style="--acc:#0f9d6b">
+        <div class="card-head">
+          <span class="step-code">Step 5.2</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Mary</span></div>
+        <div class="action"><span class="action-label">Action</span><p>LGIC message is posted and all stakeholders tagged. Final PPS is filled in. O&amp;P is filled in. file is moved to invoiced</p></div>
+      </div>
+      <div class="card step" style="--acc:#475569">
+        <div class="card-head">
+          <span class="step-code">Step 5.3</span>
+          
+        </div>
+        <div class="resp"><span class="resp-label">Responsible</span><span class="resp-text">Wally tells sophia what to send in email to adjusters to follow up</span></div>
+        <div class="action"><span class="action-label">Action</span><p>Claims makes sure PWI items and depreciation are released.</p></div>
+      </div></div>
+  </section>
+
+  <footer>
+    <span>PT Insurance Estimating Dept Workflow — PT Only Visual Key</span>
+    <span>Content rendered verbatim from source &middot; no steps added or omitted</span>
+  </footer>
+
+</div>
+</body>
+</html>
